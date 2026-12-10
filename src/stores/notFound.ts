@@ -9,23 +9,7 @@ import { shallowRef } from 'vue'
  * response would be a 302 to a page that answers 200, which search engines
  * treat as a soft 404. Keyed by path, so navigating anywhere else clears it.
  */
-export const useNotFoundStore = defineStore('notFound', () => {
-  const path = shallowRef('')
-
-  const mark = (fullPath: string) => {
-    path.value = fullPath
-  }
-
-  const clear = () => {
-    path.value = ''
-  }
-
-  return {
-    path,
-    mark,
-    clear,
-  }
-})
+export const useNotFoundStore = defineStore('notFound', () => ({ path: shallowRef('') }))
 
 if (import.meta.hot) {
   import.meta.hot.accept(acceptHMRUpdate(useNotFoundStore, import.meta.hot))

@@ -8,7 +8,7 @@ export const search = (params: ISkinSearchParams): Promise<AxiosResponse<ApiResp
 }
 
 export const searchID = (id: string): Promise<AxiosResponse<ApiResponse<ISkin>>> => {
-  return api.get('/skins/' + id)
+  return api.get('/skins/' + encodeURIComponent(id))
 }
 
 export const create = (form: ISkinForm): Promise<AxiosResponse<ApiResponse<string>>> => {
@@ -16,9 +16,9 @@ export const create = (form: ISkinForm): Promise<AxiosResponse<ApiResponse<strin
 }
 
 export const update = (id: string, form: ISkinForm): Promise<AxiosResponse<ApiResponse<null>>> => {
-  return api.patch('/skins/' + id, form)
+  return api.patch('/skins/' + encodeURIComponent(id), form)
 }
 
 export const del = (id: string): Promise<AxiosResponse<ApiResponse<null>>> => {
-  return api.delete('/skins/' + id)
+  return api.delete('/skins/' + encodeURIComponent(id))
 }

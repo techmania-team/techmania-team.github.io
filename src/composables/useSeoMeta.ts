@@ -22,9 +22,6 @@ export interface SeoMetaOptions {
   jsonLd?: MaybeRefOrGetter<JsonLd | JsonLd[] | undefined>
 }
 
-/** og:locale wants an underscore, e.g. zh_TW */
-const toOgLocale = (locale: string) => locale.replace('-', '_')
-
 /**
  * Title, description, social previews, canonical and hreflang links for the
  * current page.
@@ -81,7 +78,8 @@ export function useSeoMeta(options: SeoMetaOptions) {
         ...(noindex && { robots: { name: 'robots', content: 'noindex' } }),
         ogType: { property: 'og:type', content: toValue(options.type) ?? 'website' },
         ogSiteName: { property: 'og:site_name', content: 'TECHMANIA' },
-        ogLocale: { property: 'og:locale', content: toOgLocale(locale.value) },
+        // og:locale wants an underscore, e.g. zh_TW
+        ogLocale: { property: 'og:locale', content: locale.value.replace('-', '_') },
         ogUrl: { property: 'og:url', content: canonical.value },
         ogTitle: { property: 'og:title', content: title },
         ogDescription: { property: 'og:description', content: description },

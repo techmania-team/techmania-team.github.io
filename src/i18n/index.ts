@@ -9,6 +9,19 @@ import { createI18n } from 'vue-i18n'
 export const localeOptions = ['en-US', 'zh-TW', 'zh-CN', 'ja-JP', 'ko-KR']
 export type SupportedLocale = (typeof localeOptions)[number]
 
+/** A supported locale typed in the wrong case, e.g. /en-us/ */
+export const fixLocaleCase = (param: string) =>
+  localeOptions.find((locale) => locale.toLowerCase() === param.toLowerCase())
+
+/**
+ * Whether the first path segment is a locale we do not have, e.g. /foo or
+ * /fr-FR/patterns. Every page has an optional locale param, so such a URL
+ * still matches a route, but it is not one of ours: it gets a 404 rather than
+ * a redirect to a page that exists, which search engines treat as a soft 404.
+ */
+export const isUnknownLocale = (param: string) =>
+  param !== '' && !localeOptions.includes(param) && !fixLocaleCase(param)
+
 type ExpectedLangType = Parameters<typeof Lang.set>[0]
 
 // relative path to your node_modules/quasar/..

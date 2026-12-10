@@ -1,6 +1,14 @@
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { defineBoot } from '#q-app'
-import { getDefaultLocale, getI18nRoute, localeOptions, setLocale, setupI18n } from '@/i18n'
+import {
+  fixLocaleCase,
+  getDefaultLocale,
+  getI18nRoute,
+  isUnknownLocale,
+  localeOptions,
+  setLocale,
+  setupI18n,
+} from '@/i18n'
 import { useNotFoundStore } from '@/stores/notFound'
 
 const getLocaleParam = (route: RouteLocationNormalizedLoaded) => {
@@ -8,20 +16,6 @@ const getLocaleParam = (route: RouteLocationNormalizedLoaded) => {
   const { locale } = route.params as { locale?: string | string[] }
   return (Array.isArray(locale) ? locale[0] : locale) ?? ''
 }
-
-/** A supported locale typed in the wrong case, e.g. /en-us/ */
-const fixLocaleCase = (param: string) =>
-  localeOptions.find((locale) => locale.toLowerCase() === param.toLowerCase())
-
-/**
- * Whether the first path segment is a locale we do not have, e.g. /foo or
- * /fr-FR/patterns. Every page has an optional locale param, so such a URL
- * still matches a route, but it is not one of ours: answer it with a 404
- * rather than redirecting it to a page that exists, which search engines
- * treat as a soft 404.
- */
-const isUnknownLocale = (param: string) =>
-  param !== '' && !localeOptions.includes(param) && !fixLocaleCase(param)
 
 export default defineBoot(async ({ app, router, store, ssrContext, urlPath, redirect }) => {
   const i18n = await setupI18n(ssrContext)
@@ -34,6 +28,11 @@ export default defineBoot(async ({ app, router, store, ssrContext, urlPath, redi
   if (ssrContext) {
     const to = router.resolve(urlPath)
     const param = getLocaleParam(to)
+
+    // The 404 page is then rendered in the Accept-Language locale
+    if (to.name !== 'error-404' && isUnknownLocale(param)) {
+      ssrContext.res.setHeader('Vary', 'Accept-Language')
+    }
 
     if (to.name !== 'error-404' && !localeOptions.includes(param) && !isUnknownLocale(param)) {
       const fixedCase = fixLocaleCase(param)

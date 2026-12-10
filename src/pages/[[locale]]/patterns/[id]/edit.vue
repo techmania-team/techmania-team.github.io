@@ -23,6 +23,7 @@ import { useRoute } from 'vue-router'
 import PatternForm from '@/components/PatternForm.vue'
 import { useSeoMeta } from '@/composables/useSeoMeta'
 import { EMPTY_PATTERN, patternQuery } from '@/queries/pattern'
+import { useNotFoundStore } from '@/stores/notFound'
 import { useUserStore } from '@/stores/user'
 
 const user = useUserStore()
@@ -52,6 +53,10 @@ useSeoMeta({
 
 defineOptions({
   async preFetch({ currentRoute, redirect, store }) {
+    // The i18n guard already found this URL has an unknown locale: leave it
+    // to the 404 page rather than redirecting it somewhere that exists
+    if (useNotFoundStore(store).path === currentRoute.fullPath) return
+
     const route = currentRoute as RouteLocationNormalizedLoadedTyped<
       RouteNamedMap,
       'pattern-form-edit'

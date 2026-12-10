@@ -4,5 +4,5 @@ import type { AxiosResponse } from 'axios'
 import api from '@/utils/api'
 
 export const searchID = (id: string): Promise<AxiosResponse<ApiResponse<IUSer>>> => {
-  return api.get('/users/' + id)
+  return api.get('/users/' + encodeURIComponent(id))
 }

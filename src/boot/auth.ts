@@ -1,5 +1,5 @@
 import { defineBoot } from '#q-app'
-import { localeOptions } from '@/i18n'
+import { isUnknownLocale, localeOptions } from '@/i18n'
 import { useUserStore } from '@/stores/user'
 
 export default defineBoot(({ router, store, ssrContext, urlPath, redirect }) => {
@@ -19,15 +19,17 @@ export default defineBoot(({ router, store, ssrContext, urlPath, redirect }) => 
     // The guard below only swaps what gets rendered, which would answer a
     // form page with the home page and a 200. Redirect for real instead.
     const to = router.resolve(urlPath)
-    if (to.meta.login && !user.isLogin) {
-      const { locale } = to.params as { locale?: string }
+    const { locale } = to.params as { locale?: string }
+    // An unknown locale gets the 404 page instead, see src/boot/i18n.ts
+    if (to.meta.login && !user.isLogin && !isUnknownLocale(locale ?? '')) {
       redirect(locale && localeOptions.includes(locale) ? `/${locale}` : '/')
       return
     }
   }
 
   router.beforeEach((to) => {
-    if (to.meta.login && !user.isLogin) {
+    const { locale } = to.params as { locale?: string }
+    if (to.meta.login && !user.isLogin && !isUnknownLocale(locale ?? '')) {
       return '/'
     }
   })

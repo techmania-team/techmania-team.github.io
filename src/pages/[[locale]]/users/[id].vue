@@ -57,6 +57,7 @@ import DiscordAvatar from '@/components/DiscordAvatar.vue'
 import { useSeoMeta } from '@/composables/useSeoMeta'
 import { getI18nRoute } from '@/i18n'
 import { EMPTY_USER, userQuery } from '@/queries/user'
+import { useNotFoundStore } from '@/stores/notFound'
 import { prefetchById } from '@/utils/prefetch'
 
 const { t } = useI18n()
@@ -90,6 +91,10 @@ watch(
 
 defineOptions({
   async preFetch({ currentRoute, redirect, store }) {
+    // The i18n guard already found this URL has an unknown locale: leave it
+    // to the 404 page rather than redirecting it somewhere that exists
+    if (useNotFoundStore(store).path === currentRoute.fullPath) return
+
     const route = currentRoute as RouteLocationNormalizedLoadedTyped<RouteNamedMap, 'profile'>
 
     // The profile has nothing of its own to show, its first tab does
