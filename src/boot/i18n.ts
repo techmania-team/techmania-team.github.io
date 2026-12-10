@@ -1,6 +1,7 @@
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { defineBoot } from '#q-app'
 import { getDefaultLocale, getI18nRoute, localeOptions, setLocale, setupI18n } from '@/i18n'
+import { useNotFoundStore } from '@/stores/notFound'
 
 const getLocaleParam = (route: RouteLocationNormalizedLoaded) => {
   // Every route but the 404 one has it, possibly empty
@@ -12,7 +13,17 @@ const getLocaleParam = (route: RouteLocationNormalizedLoaded) => {
 const fixLocaleCase = (param: string) =>
   localeOptions.find((locale) => locale.toLowerCase() === param.toLowerCase())
 
-export default defineBoot(async ({ app, router, ssrContext, urlPath, redirect }) => {
+/**
+ * Whether the first path segment is a locale we do not have, e.g. /foo or
+ * /fr-FR/patterns. Every page has an optional locale param, so such a URL
+ * still matches a route, but it is not one of ours: answer it with a 404
+ * rather than redirecting it to a page that exists, which search engines
+ * treat as a soft 404.
+ */
+const isUnknownLocale = (param: string) =>
+  param !== '' && !localeOptions.includes(param) && !fixLocaleCase(param)
+
+export default defineBoot(async ({ app, router, store, ssrContext, urlPath, redirect }) => {
   const i18n = await setupI18n(ssrContext)
   app.use(i18n)
 
@@ -24,7 +35,7 @@ export default defineBoot(async ({ app, router, ssrContext, urlPath, redirect })
     const to = router.resolve(urlPath)
     const param = getLocaleParam(to)
 
-    if (to.name !== 'error-404' && !localeOptions.includes(param)) {
+    if (to.name !== 'error-404' && !localeOptions.includes(param) && !isUnknownLocale(param)) {
       const fixedCase = fixLocaleCase(param)
       // Which locale an unprefixed URL lands on depends on this header
       if (!fixedCase) ssrContext.res.setHeader('Vary', 'Accept-Language')
@@ -56,6 +67,11 @@ export default defineBoot(async ({ app, router, ssrContext, urlPath, redirect })
     const locale = isValidLocale ? localeParam : getDefaultLocale(ssrContext)
 
     await setLocale(locale, ssrContext)
+    // Stay on the URL and let the layout render the 404 page in its place
+    if (isUnknownLocale(localeParam)) {
+      useNotFoundStore(store).path = to.fullPath
+      return
+    }
     if (!isValidLocale) return getI18nRoute(to)
   })
 })
