@@ -10,7 +10,7 @@ export const search = (
 }
 
 export const searchID = (id: string): Promise<AxiosResponse<ApiResponse<IPattern>>> => {
-  return api.get('/patterns/' + id)
+  return api.get('/patterns/' + encodeURIComponent(id))
 }
 
 export const create = (form: IPatternForm): Promise<AxiosResponse<ApiResponse<string>>> => {
@@ -21,9 +21,9 @@ export const update = (
   id: string,
   form: IPatternForm,
 ): Promise<AxiosResponse<ApiResponse<null>>> => {
-  return api.patch('/patterns/' + id, form)
+  return api.patch('/patterns/' + encodeURIComponent(id), form)
 }
 
 export const del = (id: string): Promise<AxiosResponse<ApiResponse<null>>> => {
-  return api.delete('/patterns/' + id)
+  return api.delete('/patterns/' + encodeURIComponent(id))
 }
